@@ -2,7 +2,7 @@ use std::ops::Add;
 
 // Grid
 
-#[derive(Clone)]
+#[derive(PartialEq, Eq, Clone)]
 pub struct Grid<T> {
     values: Vec<Vec<T>>,
     x_size: usize,
