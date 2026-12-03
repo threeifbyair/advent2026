@@ -31,32 +31,46 @@ Day20: namespace = {
             return result;
         }
 
-        populate_move_cache: (inout this, position: coords, inout cache: std::unordered_map<u64, i32>, level: i32) = {
-            if m_verbose {
-                std::cout << std::string(level * 2, ' ') << "Finding best move from ((position.x)$, (position.y)$)..." << std::endl;
-            }
-            if cache.count(make_hash(position)) {
-                if m_verbose {
-                    std::cout << std::string(level * 2, ' ') << "Cache hit for ((position.x)$, (position.y)$) = (cache.at(make_hash(position)))$" << std::endl;
-                }
-                return;
-            }
-            cache[make_hash(position)] = level;
+        // Flood fill from `start_position`, recording the number of moves taken
+        // to reach each cell. Iterative (a work queue) rather than recursive:
+        // the input is a single winding corridor thousands of cells long, and
+        // a recursive, one-stack-frame-per-cell DFS blows the call stack on it.
+        populate_move_cache: (inout this, start_position: coords, inout cache: std::unordered_map<u64, i32>) = {
+            work: std::deque<std::pair<coords, i32>> = ();
+            work.push_back(std::make_pair(start_position, 0));
 
-            // Try moving in each direction.
-            directions : std::vector<coords> = (coords(1,0), coords(-1,0), coords(0,1), coords(0,-1));
-            for directions do (dir) {
-                new_pos := coords(position.x + dir.x, position.y + dir.y);
-                if new_pos.x >= 0 && new_pos.x < m_grid[0].ssize() && new_pos.y >= 0 && new_pos.y < m_grid.ssize() {
-                    if m_grid[new_pos.y][new_pos.x] != '#' {
-                        if m_verbose {
-                            std::cout << std::string(level * 2, ' ') << "Moving to ((new_pos.x)$, (new_pos.y)$)..." << std::endl;
-                        }
-                        populate_move_cache(new_pos, cache, level + 1);
+            while !work.empty() {
+                entry := work.front();
+                position := entry.first;
+                level := entry.second;
+                work.pop_front();
+
+                if m_verbose {
+                    std::cout << std::string(level * 2, ' ') << "Finding best move from ((position.x)$, (position.y)$)..." << std::endl;
+                }
+                if cache.count(make_hash(position)) {
+                    if m_verbose {
+                        std::cout << std::string(level * 2, ' ') << "Cache hit for ((position.x)$, (position.y)$) = (cache.at(make_hash(position)))$" << std::endl;
                     }
-                    else {
-                        if m_verbose {
-                            std::cout << std::string(level * 2, ' ') << "Position ((new_pos.x)$, (new_pos.y)$) is a wall, skipping." << std::endl;
+                    continue;
+                }
+                cache[make_hash(position)] = level;
+
+                // Try moving in each direction.
+                directions : std::vector<coords> = (coords(1,0), coords(-1,0), coords(0,1), coords(0,-1));
+                for directions do (dir) {
+                    new_pos := coords(position.x + dir.x, position.y + dir.y);
+                    if new_pos.x >= 0 && new_pos.x < m_grid[0].ssize() && new_pos.y >= 0 && new_pos.y < m_grid.ssize() {
+                        if m_grid[new_pos.y][new_pos.x] != '#' {
+                            if m_verbose {
+                                std::cout << std::string(level * 2, ' ') << "Moving to ((new_pos.x)$, (new_pos.y)$)..." << std::endl;
+                            }
+                            work.push_back(std::make_pair(new_pos, level + 1));
+                        }
+                        else {
+                            if m_verbose {
+                                std::cout << std::string(level * 2, ' ') << "Position ((new_pos.x)$, (new_pos.y)$) is a wall, skipping." << std::endl;
+                            }
                         }
                     }
                 }
@@ -65,8 +79,8 @@ Day20: namespace = {
 
         find_paths: (inout this) -> i32 = {
             // Find the best path from start to everywhere and end to everywhere.
-            populate_move_cache(m_start, m_picos_to_start, 0);
-            populate_move_cache(m_end, m_picos_to_end, 0);
+            populate_move_cache(m_start, m_picos_to_start);
+            populate_move_cache(m_end, m_picos_to_end);
             return m_picos_to_start.at(make_hash(m_end));
         }
 
