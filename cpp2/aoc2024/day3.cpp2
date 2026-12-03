@@ -1,0 +1,53 @@
+export module Advent2024.Day3;
+import AdventOfCode;
+import parser;
+
+bp: namespace == boost::parser;
+
+Advent2024: namespace = {
+Day3: namespace = {
+    export day : type = {
+        this: AdventOfCode::day;
+
+        operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+            AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+        }
+
+        run : (override inout this) -> std::expected<std::string, std::string> = {
+            
+            total : i64 = 0;
+            left : std::vector<int> = ();
+            right : std::vector<int> = ();
+            roccur : std::unordered_map<int, int> = ();
+            line_p :=  bp::lit("mul(") >> bp::int_ >> bp::lit(",") >> bp::int_ >> bp::lit(")");
+            enabled := true;
+
+            for m_lines do (line) {
+                for 0..<line.size() do (offset) {
+                    if line[offset] == 'm' {
+                        // See if we can find a mul here
+                        parsed_line : std::pair<int, int> = ();
+                        liter := line.begin();
+                        liter += offset;
+                        if bp::prefix_parse(liter, line.end(), line_p, parsed_line) {
+                            if enabled || !m_part_two {
+                                total += parsed_line.first * parsed_line.second;
+                            }
+                        }
+                        _ = liter;
+                    }
+                    else if line[offset] == 'd' {
+                        if line.substr(offset).starts_with("do()") {
+                            enabled = true;
+                        }
+                        else if line.substr(offset).starts_with("don't()") {
+                            enabled = false;
+                        }
+                    }
+                }
+            }
+            return std::expected<std::string, std::string>("(total)$");
+        }
+    }
+}
+}

@@ -1,0 +1,154 @@
+export module Advent2024.Day11;
+import AdventOfCode;
+import parser;
+
+bp: namespace == boost::parser;
+
+Advent2024: namespace = {
+Day11: namespace = {
+    export day : type = {
+        this: AdventOfCode::day;
+        m_blink_cache : std::unordered_map<ulong, ulong> = ();
+
+        operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+            AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+        }
+
+        even_digits: (number: ulong) -> ulong = {
+            assert(number > 0UL);
+            if number < 10UL {
+                return 0;
+            }
+            if number < 100UL {
+                return 10;
+            }
+            if number < 1000UL {
+                return 0;
+            }
+            if number < 10000UL {
+                return 100;
+            }
+            if number < 100000UL {
+                return 0;
+            }
+            if number < 1000000UL {
+                return 1000;
+            }
+            if number < 10000000UL {
+                return 0;
+            }
+            if number < 100000000UL {
+                return 10000;
+            }
+            if number < 1000000000UL {
+                return 0;
+            }
+            if number < 10000000000UL {
+                return 100000;
+            }
+            if number < 100000000000UL {
+                return 0;
+            }
+            if number < 1000000000000UL {
+                return 1000000;
+            }
+            if number < 10000000000000UL {
+                return 0;
+            }
+            assert(false);
+            return 0;
+        }
+
+        blink2: (inout this, number: ulong, repeats: ulong) -> ulong = {
+            if repeats == 0 {
+                return 1;
+            }
+            blink_hash := (number << 8) | repeats;
+            retval : ulong = 0;
+            if m_blink_cache.count(blink_hash) {
+                return m_blink_cache[blink_hash];
+            }
+            if number == 0 {
+                retval = blink2(1, repeats-1);
+            }
+            else {
+                split_val := even_digits(number);
+                if split_val {
+                    retval = blink2(number/split_val, repeats-1) + blink2(number%split_val, repeats-1);
+                }
+                else {
+                    retval = blink2(number*2024, repeats-1);
+                }
+            }
+            m_blink_cache[blink_hash] = retval;
+            return retval;
+        }
+
+        blink : (numberlist: std::vector<ulong>) -> std::vector<ulong> = {
+            retval : std::vector<ulong> = ();
+
+            for numberlist do (number) {
+                if number == 0 {
+                    retval.push_back(1);
+                }
+                else {
+                    digits := 0;
+                    divnum := number;
+                    power := 1;
+                    while divnum {
+                        digits++;
+                        divnum /= 10;
+                        if (digits & 1) == 0 {
+                            power *= 10;
+                        }
+                    }
+                    if digits & 1 {
+                        retval.push_back(number * 2024);
+                    }
+                    else {
+                        retval.push_back(number / power);
+                        retval.push_back(number % power);
+                    }
+                }
+            }
+
+            return retval;
+        }
+
+        run : (override inout this) -> std::expected<std::string, std::string> = {
+            total : ulong = 0;
+
+            numberlist_p : std::optional<std::vector<ulong>> = bp::parse(m_lines[0], +bp::ulong_, bp::ws);
+            assert(numberlist_p);
+            numberlist := numberlist_p*;
+
+            if m_argint == 0 {
+                if m_part_two {
+                    m_argint = 75;
+                }
+                else {
+                    m_argint = 25;
+                }
+            }
+
+            if m_part_two {
+                total = 0;
+                for numberlist do (number) {
+                    total += blink2(number, m_argint);
+                }
+            }
+            else {
+                for 0..<m_argint do (num_blinks) {
+                    numberlist = blink(numberlist);
+                    if m_verbose {
+                        std::cout << "After (num_blinks+1)$ blinks: (numberlist.size())$ stones" << std::endl;
+                    }
+                }
+
+                total = numberlist.size();
+            }
+            return std::expected<std::string, std::string>("(total)$");
+        }
+    }
+}
+}

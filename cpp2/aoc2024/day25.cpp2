@@ -1,0 +1,19 @@
+export module Advent2024.Day25;
+import AdventOfCode;
+
+Advent2024: namespace = {
+Day25: namespace = {
+    export day : type = {
+        this: AdventOfCode::day;
+
+        operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+            AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+        }
+
+        run : (override inout this) -> std::expected<std::string, std::string> = {
+            std::cerr << "Not implemented yet!";
+            return std::unexpected<std::string>("Not implemented");
+        }
+    }
+}
+}

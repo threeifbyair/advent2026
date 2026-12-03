@@ -1,0 +1,157 @@
+export module Advent2024.Day13;
+import AdventOfCode;
+import parser;
+
+bp: namespace == boost::parser;
+
+Advent2024: namespace = {
+Day13: namespace = {
+    rational: /*<T: type>*/ type = {
+        T: type == i64;
+        public num: T;
+        public denom: T;
+
+        operator=: (out this) = { num = T(0); denom = T(1); }
+        operator=: (out this, num_: T, denom_ : T) = { num = num_; denom = denom_; }
+        operator=: (implicit out this, num_: T) = { num = num_; denom = T(1); }
+        operator=: (out this, that) = {num = that.num; denom = that.denom; }
+
+        normalize: (this) -> rational/*<T>*/ = {
+            newnum : T = std::abs(num);
+            newdenom: T = std::abs(denom);
+            sign: T = 1;
+            if (num < 0) ^ (denom < 0) {
+                sign = -1;
+            }
+            factor := std::gcd(newnum, newdenom);
+            return rational/*<T>*/(sign * newnum / factor, newdenom / factor);
+        }
+
+        numerator: (this) -> T = num;
+        denominator: (this) -> T = denom;
+
+        operator+: (a: rational/*<T>*/, b: rational/*<T>*/) -> rational/*<T>*/ = { 
+            // p/q + r/s = (ps + qr) / rs
+            result:= rational/*<T>*/(a.num * b.denom + b.num * a.denom, a.denom * b.denom);
+            return result.normalize();
+        }
+
+        operator-: (a: rational/*<T>*/, b: rational/*<T>*/) -> rational/*<T>*/ = { 
+            // p/q - r/s = (ps - qr) / rs
+            result:= rational/*<T>*/(a.num * b.denom - b.num * a.denom, a.denom * b.denom);
+            return result.normalize();
+        }
+
+        operator*: (a: rational/*<T>*/, b: rational/*<T>*/) -> rational/*<T>*/ = { 
+            // p/q * r/s = pr / qs
+            result:= rational/*<T>*/(a.num * b.num, a.denom * b.denom);
+            return result.normalize();
+        }
+
+        operator/: (a: rational/*<T>*/, b: rational/*<T>*/) -> rational/*<T>*/ = { 
+            // p/q / r/s = ps / qr
+            result:= rational/*<T>*/(a.num * b.denom, b.num * a.denom);
+            return result.normalize();
+        }
+    }
+
+    rsize_t: type == rational/*<size_t>*/;
+
+    export day : type = {
+        this: AdventOfCode::day;
+
+        operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+            AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+        }
+
+        coords: @struct type = {
+            x: size_t;
+            y: size_t;
+        }
+
+        game: @struct type = {
+            button_a: coords;
+            button_b: coords;
+            prize: coords;
+        }
+
+        run : (override inout this) -> std::expected<std::string, std::string> = {
+            total : i64 = 0;
+            button_a_p := bp::lit("Button A: X+") >> bp::ulong_ >> bp::lit(", Y+") >> bp::ulong_;
+            button_b_p := bp::lit("Button B: X+") >> bp::ulong_ >> bp::lit(", Y+") >> bp::ulong_;
+            prize_p := bp::lit("Prize: X=") >> bp::ulong_ >> bp::lit(", Y=") >> bp::ulong_;
+
+            prize_bump : size_t = 0UL;
+            if m_part_two {
+                prize_bump += 10000000000000UL;
+            }
+
+            lineno : size_t = 0;
+            while lineno < m_lines.size() {
+                this_game: game = game(coords(0UL,0UL), coords(0UL,0UL), coords(0UL,0UL));
+
+                parse_result : std::pair<size_t,size_t> = (0UL,0UL);
+                if !bp::parse(m_lines[lineno], button_a_p, parse_result) {
+                    std::cerr << "Parsing failure 1 on line (lineno)$: *(m_lines[lineno])$*!" << std::endl;
+                    exit(1);
+                }
+                this_game.button_a.x = parse_result.first;
+                this_game.button_a.y = parse_result.second;
+                
+                if !bp::parse(m_lines[lineno++], button_b_p, parse_result) {
+                    std::cerr << "Parsing failure 2 on line (lineno)$: *(m_lines[lineno])$*!" << std::endl;
+                    exit(1);
+                }
+                this_game.button_b.x = parse_result.first;
+                this_game.button_b.y = parse_result.second;
+
+                if !bp::parse(m_lines[lineno++], prize_p, parse_result) {
+                    std::cerr << "Parsing failure 3 on line (lineno)$: *(m_lines[lineno])$*!" << std::endl;
+                    exit(1);
+                }
+                this_game.prize.x = parse_result.first + prize_bump;
+                this_game.prize.y = parse_result.second + prize_bump;
+
+                lineno += 2; // skip the blank line
+
+                // Let's think about the math for part two.
+                // We're looking for numbers a and b such that
+                // ap + bq = X
+                // ar + bs = Y
+                // Where we're given p,q,r,s,X,Y
+
+                // ap = X-bq
+                // a = (X - bq)/p
+                // ar = Y-bs
+                // a = (Y - bs)/r
+
+                // So... (X-bq)/p = (Y-bs)/r
+                // r(X-bq) = p(Y-bs)
+                // rX - (qr)b = pY - (ps)b
+                // b(ps - qr) = pY - rX
+                // b = (pY - rX)/(ps - qr)
+                // by similar methods
+                // a = (sX - qY)/(ps - qr)
+
+                p: size_t = this_game.button_a.x;
+                q: size_t = this_game.button_b.x;
+                r: size_t = this_game.button_a.y;
+                s: size_t = this_game.button_b.y;
+                X: size_t = this_game.prize.x;
+                Y: size_t = this_game.prize.y;
+
+                assert (p*s != q*r);
+                determinant := p*s - q*r;
+
+                rb: rsize_t = rsize_t(p*Y - r*X, determinant).normalize();
+                ra: rsize_t = rsize_t(s*X - q*Y, determinant).normalize();
+
+                if ra.denominator() == 1 && rb.denominator() == 1 {
+                    total += ra.numerator() * 3 + rb.numerator();
+                }
+            }
+            return std::expected<std::string, std::string>("(total)$");
+        }
+    }
+}
+}

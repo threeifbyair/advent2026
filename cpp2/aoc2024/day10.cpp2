@@ -1,0 +1,90 @@
+export module Advent2024.Day10;
+import AdventOfCode;
+
+Advent2024: namespace = {
+Day10: namespace = {
+    export day : type = {
+        this: AdventOfCode::day;
+
+        operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+            AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+        }
+
+        find_trail : (this, x: int, y: int, height: i8) -> std::vector<int> = {
+            result : std::vector<int> = ();
+            if m_lines[y][x] == '9' {
+                if m_verbose {
+                    std::cout << "Found summit at ((x)$,(y)$)" << std::endl;
+                }
+                result.push_back((x<<16)|y);
+                return result;
+            }
+            if m_lines[y][x-1] == height + 1 {
+                subresult := find_trail(x-1, y, height + 1);
+                for subresult do (spot) {
+                    result.push_back(spot);
+                }
+            }
+            if m_lines[y][x+1] == height + 1 {
+                subresult := find_trail(x+1, y, height + 1);
+                for subresult do (spot) {
+                    result.push_back(spot);
+                }
+            }
+            if m_lines[y-1][x] == height + 1 {
+                subresult := find_trail(x, y-1, height + 1);
+                for subresult do (spot) {
+                    result.push_back(spot);
+                }
+            }
+            if m_lines[y+1][x] == height + 1 {
+                subresult := find_trail(x, y+1, height + 1);
+                for subresult do (spot) {
+                    result.push_back(spot);
+                }
+            }
+            return result;
+        }
+
+
+        run : (override inout this) -> std::expected<std::string, std::string> = {
+            total: i64 = 0;
+
+            // First put a boundary around the map to make sure we don't overstep. 
+            for 0..<m_lines.size() do (y) {
+                m_lines[y] = "*" + m_lines[y] + "*";
+            }
+            linelen := m_lines[0].size();
+            boundary := std::string(linelen, '*');
+            _ = m_lines.insert(m_lines.begin(), boundary);
+            _ = m_lines.insert(m_lines.end(), boundary);
+
+            // Let's find a trailhead.
+            for 0..<m_lines.size() do (starty) {
+                for 0..<m_lines[starty].size() do (startx) {
+                    if m_lines[starty][startx] == '0' {
+                        if m_verbose {
+                            std::cout << "Found trailhead at ((startx)$, (starty)$)" << std::endl;
+                        }
+                        summits := find_trail(startx, starty, '0');
+                        if m_verbose {
+                            std::cout << "Found (summits.size())$ summits" << std::endl;
+                        }
+                        if m_part_two {
+                            total += summits.size();
+                        } 
+                        else {
+                            set : std::unordered_set<int> = ();
+                            for summits do (spot) {
+                                _ = set.insert(spot);
+                            }
+                            total += set.size();
+                        }
+                    }
+                }
+            }
+            return std::expected<std::string, std::string>("(total)$");
+        }
+    }
+}
+}
