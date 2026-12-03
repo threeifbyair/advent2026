@@ -1,0 +1,108 @@
+import Days;
+import program_options;
+
+po : namespace == boost::program_options;
+
+read_file: (inout infd : std::istream, encrypted : bool, copy seed : u32) -> std::vector<std::string> = {
+   lines := std::vector<std::string>();
+   line : std::string = "";
+   decrypted_data := std::vector<char>();
+   next_lcg := :(inout seed : u32) -> u32 = {
+      a : u32 = 1664525;
+      c : u32 = 1013904223;
+      seed = a * seed + c;
+      return seed;
+   };
+   if encrypted {
+      buffer := std::array<char, 4096>();
+      while infd.read(buffer.data(), sizeof(buffer)) || infd.gcount() > 0 {
+         bytes_read : std::streamsize = infd.gcount();
+         for 0..<bytes_read do(i) {
+            decrypted_data.push_back(buffer[i] ^ unchecked_narrow<u8>(next_lcg(seed)));
+         }
+      }
+      infd_string := std::istringstream(std::string(decrypted_data.data(), decrypted_data.size()));
+      retval := read_file(infd_string, false, seed);
+      _ = infd_string; // Keep the stringstream alive until the return.
+      return retval;
+   }
+   std::getline(infd, line);
+   while infd as bool 
+   next std::getline(infd, line)  
+   {
+      lines.push_back(line);
+   }
+   return lines;
+}
+
+main : (args) -> int = {
+   desc : po::options_description = "Allowed options";
+   infile: std::string = "";
+   verbose : bool = false;
+   part_two : bool = false;
+   part_three : bool = false;
+   day : int = 0;
+   argint : i64 = 0;
+   encrypted : bool = false;
+   seed : u32 = 0;
+   event : std::string = "";
+   if std::getenv("AOC_EVENT") {
+      event = std::string(std::getenv("AOC_EVENT"));
+   }
+   if std::getenv("AOC_SEED") {
+      seed = std::atoi(std::getenv("AOC_SEED"));
+   }
+   if std::getenv("AOC_DAY") {
+      day = std::atoi(std::getenv("AOC_DAY"));
+   }
+
+   desc.add_options()
+       ("help,h", "produce help message")
+       ("input,i", po::value<std::string>(infile&)*.default_value("-"), "Input file")
+       ("part-two,p", po::bool_switch(part_two&), "Perform part two of the challenge")
+       ("part-three,q", po::bool_switch(part_three&), "Perform part three of the challenge")
+       ("verbose,v", po::bool_switch(verbose&), "Print verbose output")
+       ("day,d", po::value<int>(day&), "Which day to run")
+       ("argint,a", po::value<i64>(argint&), "An extra argument")
+       ("encrypted,e", po::bool_switch(encrypted&), "Input file is encrypted")
+       ("event,E", po::value<std::string>(event&), "Event name for the day")
+       ("seed,s", po::value<u32>(seed&), "Seed for encrypted file")
+   ;
+
+   vm := po::variables_map();
+   po::store(po::parse_command_line(args.argc, args.argv, desc), vm);
+   po::notify(vm);    
+
+   if (vm.count("help")) {
+      std::cerr << desc << "\n";
+      return 1;
+   }
+
+   infd := std::ifstream(infile);
+   lines : std::vector<std::string>;
+   if (!infd.is_open()) {
+      if (infile == "-") {
+         lines = read_file(std::cin, encrypted, seed);
+      }
+      else {
+         lines = ();
+         std::cerr << "Cannot open file (infile)$!" << std::endl;
+         return 1;
+      }
+   }
+   else {
+      lines = read_file(infd, encrypted, seed);
+      _ = infd; // Keep the file stream alive until after reading.
+   }
+
+   runnable := Days::make_day(event, day, lines, part_two, part_three, verbose, argint);
+   result := runnable*.run();
+   if (result) {
+      std::cout << "(result.value())$" << std::endl;
+   } else {
+      std::cerr << "Error: " << result.error() << std::endl;
+      return 1;
+   }
+   return 0;
+}
+

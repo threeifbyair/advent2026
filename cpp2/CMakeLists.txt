@@ -1,0 +1,13 @@
+# Specify the executable and list of source files
+add_cpp2_file(advent cpp2util.cpp2 TRUE)
+add_cpp2_file(advent AdventOfCode.cpp2 TRUE)
+add_cpp2_file(advent Advent2024.cpp2 TRUE)
+add_cpp2_file(advent days.cpp2 TRUE)
+add_cpp2_file(advent main.cpp2 FALSE)
+
+add_subdirectory(aoc2024)
+
+target_sources(advent PRIVATE FILE_SET CXX_MODULES BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR} FILES
+                program_options.cpp)
+target_sources(advent PRIVATE FILE_SET CXX_MODULES BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR} FILES
+                parser.cpp)

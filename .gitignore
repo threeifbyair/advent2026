@@ -19,3 +19,14 @@ build/
 .vscode/
 .idea/
 .DS_Store
+
+# CMake 
+build/
+
+# Cppfront
+cpp2_post_build.sh
+
+# General crud
+unenc.txt
+*.log
+

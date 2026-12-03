@@ -1,0 +1,59 @@
+export module AdventOfCode;
+
+cpp2: namespace = {
+    export to_string : <T: type> (vec : std::vector<T>) -> std::string = {
+        outstr : std::string = "[";
+        first := true;
+        for vec do (val) {
+            if first {
+                first = false;
+            }
+            else {
+                outstr += ", ";
+            }
+            outstr += cpp2::to_string(val) ;
+        }
+        outstr += "]";
+        return outstr;
+    }
+
+    export to_string : <T: type, U: type> (vec : std::unordered_map<T,U>) -> std::string = {
+        outstr : std::string = "{";
+        first := true;
+        for vec do (val) {
+            if first {
+                first = false;
+            }
+            else {
+                outstr += ", ";
+            }
+            outstr += cpp2::to_string(val.first) + ": " + cpp2::to_string(val.second) ;
+        }
+        outstr += "}";
+        return outstr;
+    }
+
+}
+
+AdventOfCode: namespace = {
+    export day : type = {
+        protected m_lines: std::vector<std::string>;
+        protected m_part_two : bool;
+        protected m_part_three : bool;
+        protected m_verbose : bool;
+        protected m_argint : i64;
+        operator= : (out this, lines, part_two, part_three, verbose, argint) = {
+            m_lines = lines;
+            m_part_two = part_two;
+            m_part_three = part_three;
+            m_verbose = verbose;
+            m_argint = argint;
+        }
+        run : (virtual inout this) -> std::expected<std::string, std::string> = {
+            return std::unexpected<std::string>("Not implemented");
+        }
+        operator=: (virtual move this) = {}
+    }
+
+    export today_fn : type == (lines: std::vector<std::string>, part_two: bool, part_three: bool, verbose: bool, argint: i64) -> std::unique_ptr<day>;
+}
