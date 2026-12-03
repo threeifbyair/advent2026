@@ -1,0 +1,57 @@
+export module Advent2026.Day1;
+import AdventOfCode;
+import parser;
+
+bp: namespace == boost::parser;
+
+Advent2026: namespace = {
+    Day1: namespace = {
+        export day : type = {
+            this: AdventOfCode::day;
+
+            operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+                AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+            }
+
+            run : (override inout this) -> std::expected<std::string, std::string> = {
+
+                total : i64 = 1;
+                line_p :=  bp::int_;
+                identifiers : std::vector<int> = ();
+                frequencies : std::unordered_map<int, int> = ();
+
+                for m_lines do (line) {
+                    parsed_line : int = 0;
+                    if !bp::parse(line, line_p, bp::ws, parsed_line) {
+                        std::cerr << "Parsing failure on *(line)$*!" << std::endl;
+                        exit(1);
+                    }
+                    identifiers.push_back(parsed_line);
+                    frequencies[parsed_line]++;
+                }
+
+                if m_verbose {
+                    std::cerr << "Identifiers: (identifiers)$" << std::endl;
+                    std::cerr << "Frequencies: (frequencies)$" << std::endl;
+                }
+                freq_pair : std::vector<std::pair<int,int>> = ();
+                for frequencies do (entry) {
+                    freq_pair.push_back(entry);
+                }
+                std::sort(freq_pair.begin(), freq_pair.end(), :(a: std::pair<int,int>, b: std::pair<int,int>) -> bool = {
+                    return inspect m_part_two -> bool { is 1 = (a.second < b.second); is _ = (a.second > b.second); };
+                });
+                if m_verbose {
+                    std::cerr << "Frequency pairs: (freq_pair)$" << std::endl;
+                }
+                freq_pair.resize(3);
+
+                for freq_pair do (pair) {
+                    total *= pair.first;
+                }
+
+                return std::expected<std::string, std::string>("Total: (total)$");
+            }
+        }
+    }
+}

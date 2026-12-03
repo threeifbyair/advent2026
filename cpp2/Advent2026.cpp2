@@ -1,0 +1,36 @@
+export module Advent2026;
+import AdventOfCode;
+import Advent2026.Day1;
+//import Advent2026.Day2;
+//import Advent2026.Day3;
+//import Advent2026.Day4;
+//import Advent2026.Day5;
+//import Advent2026.Day6;
+//import Advent2026.Day7;
+//import Advent2026.Day8;
+//import Advent2026.Day9;
+//import Advent2026.Day10;
+//import Advent2026.Day11;
+//import Advent2026.Day12;
+
+
+Advent2026: namespace = {
+    export make_day : (day: int, lines: std::vector<std::string>, part_two: bool, part_three: bool, verbose: bool, argint: i64) -> std::unique_ptr<AdventOfCode::day> = {
+        return inspect day -> std::unique_ptr<AdventOfCode::day> {
+            is 1 = unique.new<Advent2026::Day1::day>(lines, part_two, part_three, verbose, argint);
+            //is 2 = unique.new<Advent2026::Day2::day>(lines, part_two, part_three, verbose, argint);
+            //is 3 = unique.new<Advent2026::Day3::day>(lines, part_two, part_three, verbose, argint);
+            //is 4 = unique.new<Advent2026::Day4::day>(lines, part_two, part_three, verbose, argint);
+            //is 5 = unique.new<Advent2026::Day5::day>(lines, part_two, part_three, verbose, argint);
+            //is 6 = unique.new<Advent2026::Day6::day>(lines, part_two, part_three, verbose, argint);
+            //is 7 = unique.new<Advent2026::Day7::day>(lines, part_two, part_three, verbose, argint);
+            //is 8 = unique.new<Advent2026::Day8::day>(lines, part_two, part_three, verbose, argint);
+            //is 9 = unique.new<Advent2026::Day9::day>(lines, part_two, part_three, verbose, argint);
+            //is 10 = unique.new<Advent2026::Day10::day>(lines, part_two, part_three, verbose, argint);
+            //is 11 = unique.new<Advent2026::Day11::day>(lines, part_two, part_three, verbose, argint);
+            //is 12 = unique.new<Advent2026::Day12::day>(lines, part_two, part_three, verbose, argint);
+
+            is _ = unique.new<AdventOfCode::day>(lines, part_two, part_three, verbose, argint);
+        };
+    }
+}

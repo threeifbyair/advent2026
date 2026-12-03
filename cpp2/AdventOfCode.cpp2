@@ -17,6 +17,22 @@ cpp2: namespace = {
         return outstr;
     }
 
+    export to_string : <T: type> (vec : std::unordered_set<T>) -> std::string = {
+        outstr : std::string = "{";
+        first := true;
+        for vec do (val) {
+            if first {
+                first = false;
+            }
+            else {
+                outstr += ", ";
+            }
+            outstr += cpp2::to_string(val) ;
+        }
+        outstr += "}";
+        return outstr;
+    }
+
     export to_string : <T: type, U: type> (vec : std::unordered_map<T,U>) -> std::string = {
         outstr : std::string = "{";
         first := true;

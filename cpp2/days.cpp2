@@ -2,7 +2,7 @@ export module Days;
 import AdventOfCode;
 import Advent2024;
 //import EC2026;
-//import Advent2026;
+import Advent2026;
 
 Days: namespace = {
     bad_day: type = {
@@ -31,7 +31,7 @@ Days: namespace = {
         return inspect event -> std::unique_ptr<AdventOfCode::day> {
             is "aoc2024" = Advent2024::make_day(day, lines, part_two, part_three, verbose, argint);
             //is "ec2026" = EC2026::make_day(day, lines, part_two, part_three, verbose, argint);
-            //is "aoc2026" = Advent2026::make_day(day, lines, part_two, part_three, verbose, argint);
+            is "aoc2026" = Advent2026::make_day(day, lines, part_two, part_three, verbose, argint);
 
             is _ = unique.new<bad_event>(lines, part_two, part_three, verbose, argint);
         };
