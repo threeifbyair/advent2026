@@ -1,6 +1,7 @@
 import Advent.Lib
 import Advent.Aoc2022
 import Advent.Aoc2025
+import Advent.Aoc2026
 import Advent.Ec2025
 import Advent.Ec2026
 
@@ -14,6 +15,7 @@ def runEvent (data : List String) (args : Args) : Except String String :=
   | "aoc2025" => Advent.Aoc2025.runDay data args
   | "ec2025"  => Advent.Ec2025.runDay data args
   | "ec2026"  => Advent.Ec2026.runDay data args
+  | "aoc2026"  => Advent.Aoc2026.runDay data args
   | _         => Except.error s!"Unknown event: {args.event}"
 
 

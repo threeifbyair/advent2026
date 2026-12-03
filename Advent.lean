@@ -7,5 +7,5 @@ import Advent.Aoc2022
 -- import Advent.Ec2024
 import Advent.Aoc2025
 import Advent.Ec2025
--- import Advent.Aoc2026
+import Advent.Aoc2026
 import Advent.Ec2026

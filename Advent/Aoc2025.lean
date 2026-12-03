@@ -10,19 +10,6 @@ import Advent.Aoc2025.Day01
 -- import Advent.Aoc2025.Day10
 -- import Advent.Aoc2025.Day11
 -- import Advent.Aoc2025.Day12
--- import Advent.Aoc2025.Day13
--- import Advent.Aoc2025.Day14
--- import Advent.Aoc2025.Day15
--- import Advent.Aoc2025.Day16
--- import Advent.Aoc2025.Day17
--- import Advent.Aoc2025.Day18
--- import Advent.Aoc2025.Day19
--- import Advent.Aoc2025.Day20
--- import Advent.Aoc2025.Day21
--- import Advent.Aoc2025.Day22
--- import Advent.Aoc2025.Day23
--- import Advent.Aoc2025.Day24
--- import Advent.Aoc2025.Day25
 
 namespace Advent.Aoc2025
 
