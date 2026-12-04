@@ -1,5 +1,5 @@
 import Advent.Aoc2026.Day01
--- import Advent.Aoc2026.Day02
+import Advent.Aoc2026.Day02
 -- import Advent.Aoc2026.Day03
 -- import Advent.Aoc2026.Day04
 -- import Advent.Aoc2026.Day05
@@ -16,7 +16,7 @@ namespace Advent.Aoc2026
 def runDay (data : List String) (args : Args) : Except String String :=
   match args.day with
   | 1 => Advent.Aoc2026.Day01.runPuzzle data args
-  -- | 2 => Advent.Aoc2026.Day02.runPuzzle data args
+  | 2 => Advent.Aoc2026.Day02.runPuzzle data args
   -- | 3 => Advent.Aoc2026.Day03.runPuzzle data args
   -- | 4 => Advent.Aoc2026.Day04.runPuzzle data args
   -- | 5 => Advent.Aoc2026.Day05.runPuzzle data args

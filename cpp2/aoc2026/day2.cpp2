@@ -1,0 +1,82 @@
+export module Advent2026.Day2;
+import AdventOfCode;
+import parser;
+
+bp: namespace == boost::parser;
+
+Advent2026: namespace = {
+    Day2: namespace = {
+        export day : type = {
+            this: AdventOfCode::day;
+
+            operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+                AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+            }
+
+            run : (override inout this) -> std::expected<std::string, std::string> = {
+
+                total : i64 = 0;
+                journey: std::vector<u32> = ();
+
+                for m_lines[0] do (c) {
+                    journey.push_back(
+                      inspect c -> u32 {
+                        is 'r' = 0;
+                        is 'o' = 1;
+                        is 'y' = 2;
+                        is 'g' = 3;
+                        is 'b' = 4;
+                        is 'v' = 5;
+                        is _ = 99;
+                      }
+                    );
+                }
+
+                if m_verbose {
+                    std::cerr << "Journey: (journey)$" << std::endl;
+                }
+                sixes: u32 = 0;
+                offset: u32 = 0;
+                if m_part_two {
+                    reorder: std::vector<u32> = (0, 0, 0, 0, 0, 0);
+                    for journey do (c) {
+                        if c == 99 {
+                            return std::unexpected<std::string>("Invalid color code in input");
+                        }
+                        reorder[c] += 1;
+                    }
+                    done: bool = false;
+                    new_offset : u32 = offset;
+                    do {
+                        while !done && reorder[new_offset] == 0 {
+                            new_offset = (new_offset + 5) % 6;
+                            done = new_offset == offset;
+                        }
+                        if !done {
+                            sixes += reorder[new_offset];
+                            if new_offset > offset {
+                                sixes--;
+                            }
+                            offset = new_offset;
+                            reorder[new_offset] = 0;
+                        }
+                    } while !done;
+                }
+                else {
+                    for journey do (c) {
+                        if c == 99 {
+                            return std::unexpected<std::string>("Invalid color code in input");
+                        }
+                        if c <= offset {
+                            sixes++;
+                        }
+                        offset = c;
+                    }
+                }
+                total = sixes * 6 + offset;
+
+                return std::expected<std::string, std::string>("Total: (total)$");
+            }
+        }
+    }
+}
