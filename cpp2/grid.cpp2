@@ -1,0 +1,145 @@
+export module Grid;
+
+Grid: namespace = {
+    export Coord: @struct type = {
+        public x: i64 = 0;
+        public y: i64 = 0;
+    }
+
+    export Direction: @enum<i64> type = {
+        North := 0;
+        NorthEast;
+        East;
+        SouthEast;
+        South;
+        SouthWest;
+        West;
+        NorthWest;
+        MaxDirection;
+
+        from_raw: (v: i64) -> Direction = {
+            result: Direction = ();
+            result = v;        // plain assignment reaches the private operator=(i64) — this works
+            return result;
+        }
+
+        delta: (this) -> Coord = {
+            return inspect this -> Coord {
+                is (North) = Coord(0, -1);
+                is (NorthEast) = Coord(1, -1);
+                is (East) = Coord(1, 0);
+                is (SouthEast) = Coord(1, 1);
+                is (South) = Coord(0, 1);
+                is (SouthWest) = Coord(-1, 1);
+                is (West) = Coord(-1, 0);
+                is (NorthWest) = Coord(-1, -1);
+                is _ = Coord(0, 0);
+            };
+        }
+
+
+        turn: (this, steps: i64) -> Direction = {
+            new_dir : i64 = (this.get_raw_value() + steps) % Direction::MaxDirection.get_raw_value();
+            if new_dir < 0 {
+                new_dir += Direction::MaxDirection.get_raw_value();
+            }
+            return Direction::from_raw(new_dir);
+        }
+    
+        opposite: (this) -> Direction = {
+            return this.turn(4);
+        }
+    
+        clockwise: (this) -> Direction = {
+            return this.turn(2);
+        }
+    
+        counterclockwise: (this) -> Direction = {
+            return this.turn(-2);
+        }
+    }
+
+    export Grid: <T> type = {
+        public m_values: std::vector<std::vector<T>>;
+        public m_x_size: u64;
+        public m_y_size: u64;
+
+        operator=: (out this, lines: std::vector<std::string>, surround: T) = {
+            this.m_values = std::vector<std::vector<T>>();
+            this.m_x_size = inspect lines.size() -> u64 { 
+                is 0 = 0;
+                is _ = lines[0].size();
+            };
+            this.m_y_size = lines.size();
+
+            this.m_values.reserve(this.m_y_size + 2);
+            this.m_values.push_back(std::vector<T>(this.m_x_size + 2, surround));
+            for lines do (line) {
+                row : std::vector<T> = (surround);
+                for line do (c) {
+                    row.push_back(c as T);
+                }
+                row.push_back(surround);
+                this.m_values.push_back(row);
+            } 
+            this.m_values.push_back(std::vector<T>(this.m_x_size + 2, surround));
+       }
+
+        get: (this, coord: Coord) -> T = {
+            return this.m_values[coord.y+1][coord.x+1];
+        }
+
+        get_mutable: (inout this, coord: Coord) -> forward T = {
+            return this.m_values[coord.y+1][coord.x+1];
+        }
+
+        get: (this, x: i64, y: i64) -> T = {
+            return this.m_values[y+1][x+1];
+        }
+
+        get_mutable: (inout this, x: i64, y: i64) -> forward T = {
+            return this.m_values[y+1][x+1];
+        }
+
+        get_size: (this) -> Coord = {
+            return Coord(this.m_x_size as i64, this.m_y_size as i64);
+        }
+
+        get_neighbors: (this, coord: Coord) -> std::vector<T> = {
+            neighbors : std::vector<T> = ();
+            for 0..=2 do (dy) {
+                for 0..=2 do (dx) {
+                    if dx == 1 && dy == 1 {
+                        continue;
+                    }
+                    neighbor : Coord = Coord(coord.x + dx, coord.y + dy);
+                    if neighbor.x >= 0 && neighbor.x < this.m_x_size as i64 && neighbor.y >= 0 && neighbor.y < this.m_y_size as i64 {
+                        neighbors.push_back(this.get(neighbor));
+                    }
+                }
+            }
+            return neighbors;
+        }
+
+        get_neighbors: (this, x: i64, y: i64) -> std::vector<T> = {
+            coord : Coord = Coord(x, y);
+            return this.get_neighbors(coord);
+        }
+
+    }
+}
+
+
+cpp2: namespace = {
+    export to_string : <T: type> (grid : Grid::Grid<T>) -> std::string = {
+        outstr : std::string = "";
+        for grid.m_values do (row) {
+            ch_str : std::string = "";
+            for row do (c) {
+                ch_str += cpp2::to_string(c);
+            }
+            outstr += ch_str + "\n";
+        }
+        return outstr;
+    }
+}

@@ -1,0 +1,53 @@
+export module Advent2026.Day3;
+import AdventOfCode;
+import Grid;
+import parser;
+
+bp: namespace == boost::parser;
+
+Advent2026: namespace = {
+    Day3: namespace = {
+        export day : type = {
+            this: AdventOfCode::day;
+
+            operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+                AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+            }
+
+            run : (override inout this) -> std::expected<std::string, std::string> = {
+                grid: Grid::Grid<char> = Grid::Grid<char>(m_lines, '.');
+                grid_size : Grid::Coord = grid.get_size();
+                if m_verbose {
+                    std::cerr << "Grid: \n(grid)$" << std::endl;
+                }
+                total : i64 = 0;
+                for 0..<grid_size.y do (y) {
+                    for 0..<grid_size.x do (x) {
+                        val := grid.get(x,y);
+                        if val == '#' {
+                            // We have a pound. Look at all the pounds after it to see if we have a square.
+                            for (x+1)..<grid_size.x do (x2) {
+                                val2 := grid.get(x2,y);
+                                if val2 == '#' {
+                                    // Now we have two pounds. Look for pounds at the lower value.
+                                    y2 := y + (x2 - x);
+                                    if y2 < grid_size.y {
+                                        val3 := grid.get(x,y2);
+                                        val4 := grid.get(x2,y2);
+                                        if val3 == '#' && val4 == '#' {
+                                            if m_verbose {
+                                                std::cerr << "Found a square at ((x)$,(y)$)->((x2)$,(y2)$)" << std::endl;
+                                            }
+                                            total += 1;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                return std::expected<std::string, std::string>("Total: (total)$");
+            }
+        }
+    }
+}

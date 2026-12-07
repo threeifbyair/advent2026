@@ -1,7 +1,7 @@
 # Specify the executable and list of source files
 add_cpp2_file(advent day1.cpp2 TRUE)
 add_cpp2_file(advent day2.cpp2 TRUE)
-#add_cpp2_file(advent day3.cpp2 TRUE)
+add_cpp2_file(advent day3.cpp2 TRUE)
 #add_cpp2_file(advent day4.cpp2 TRUE)
 #add_cpp2_file(advent day5.cpp2 TRUE)
 #add_cpp2_file(advent day6.cpp2 TRUE)

@@ -5,6 +5,7 @@ add_cpp2_file(advent Advent2024.cpp2 TRUE)
 #add_cpp2_file(advent EC2026.cpp2 TRUE)
 add_cpp2_file(advent Advent2026.cpp2 TRUE)
 add_cpp2_file(advent days.cpp2 TRUE)
+add_cpp2_file(advent grid.cpp2 TRUE)
 add_cpp2_file(advent main.cpp2 FALSE)
 
 add_subdirectory(aoc2024)
