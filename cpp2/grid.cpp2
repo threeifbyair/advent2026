@@ -1,7 +1,7 @@
 export module Grid;
 
 Grid: namespace = {
-    export Coord: @struct type = {
+    export Coord: @struct @weakly_ordered type = {
         public x: i64 = 0;
         public y: i64 = 0;
     }
@@ -141,5 +141,9 @@ cpp2: namespace = {
             outstr += ch_str + "\n";
         }
         return outstr;
+    }
+
+    export to_string : (coord : Grid::Coord) -> std::string = {
+        return "((coord.x)$,(coord.y)$)";
     }
 }

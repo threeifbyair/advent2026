@@ -21,24 +21,89 @@ Advent2026: namespace = {
                     std::cerr << "Grid: \n(grid)$" << std::endl;
                 }
                 total : i64 = 0;
-                for 0..<grid_size.y do (y) {
-                    for 0..<grid_size.x do (x) {
-                        val := grid.get(x,y);
-                        if val == '#' {
-                            // We have a pound. Look at all the pounds after it to see if we have a square.
-                            for (x+1)..<grid_size.x do (x2) {
-                                val2 := grid.get(x2,y);
-                                if val2 == '#' {
-                                    // Now we have two pounds. Look for pounds at the lower value.
-                                    y2 := y + (x2 - x);
-                                    if y2 < grid_size.y {
-                                        val3 := grid.get(x,y2);
-                                        val4 := grid.get(x2,y2);
-                                        if val3 == '#' && val4 == '#' {
-                                            if m_verbose {
-                                                std::cerr << "Found a square at ((x)$,(y)$)->((x2)$,(y2)$)" << std::endl;
+                if m_part_two {
+                    // Despite having just built a grid, we're actually
+                    // going to deconstruct it!
+                    tree_vec : std::vector<Grid::Coord> = ();
+                    tree_set : std::set<Grid::Coord> = ();
+                    for 0..<grid_size.y do (y) {
+                        for 0..<grid_size.x do (x) {
+                            val := grid.get(x,y);
+                            if val == '#' {
+                                coord := Grid::Coord(x,y);
+                                tree_vec.push_back(coord);
+                                _ = tree_set.insert(coord);
+                            }
+                        }
+                    }
+                    if m_verbose {
+                        std::cerr << "Tree vector: (tree_vec)$" << std::endl;
+                    }
+                    for 0..<tree_vec.size() do (first_offset) {
+                        for (first_offset+1)..<tree_vec.size() do (second_offset) {
+                            // So now we have all combinations of two trees. See if the suitable third and fourth edges exist. Note that there are circumstances where we could get duplicates, so check for those too.
+                            first_tree := tree_vec[first_offset];
+                            second_tree := tree_vec[second_offset];
+                            dx := second_tree.x - first_tree.x;
+                            dy := second_tree.y - first_tree.y;
+                            tree_offset_2 := second_tree.y * grid_size.x + second_tree.x;
+                            if dx < 0 {
+                                dx = -dx;
+                                dy = -dy;
+                            }
+                            third_tree := Grid::Coord(first_tree.x - dy, first_tree.y + dx);
+                            fourth_tree := Grid::Coord(second_tree.x - dy, second_tree.y + dx);
+                            if m_verbose {
+                                std::cerr << "Found (first_tree)$ and (second_tree)$, offset ((dx)$,(dy)$) so now looking at (third_tree)$ and (fourth_tree)$" << std::endl;
+                            }
+                            tree_offset_3 := third_tree.y * grid_size.x + third_tree.x;
+                            if tree_offset_3 <= tree_offset_2 {
+                                // We already looked at this one.
+                                continue;
+                            }
+                            if third_tree.x < 0 || third_tree.x >= grid_size.x || third_tree.y < 0 || third_tree.y >= grid_size.y {
+                                // Not on the grid!
+                                continue;
+                            }
+                            tree_offset_4 := fourth_tree.y * grid_size.x + fourth_tree.x;
+                            if tree_offset_4 <= tree_offset_2 {
+                                // We already looked at this one.
+                                continue;
+                            }
+                            if fourth_tree.x < 0 || fourth_tree.x >= grid_size.x || fourth_tree.y < 0 || fourth_tree.y >= grid_size.y {
+                                // Not on the grid!
+                                continue;
+                            }
+                            // Now see if there are trees there!
+                            if tree_set.contains(third_tree) && tree_set.contains(fourth_tree) {
+                                if m_verbose {
+                                    std::cerr << "Found a square at ((first_tree.x)$,(first_tree.y)$)->((second_tree.x)$,(second_tree.y)$)->((third_tree.x)$,(third_tree.y)$)->((fourth_tree.x)$,(fourth_tree.y)$)" << std::endl;
+                                }
+                                total += 1;
+                            }
+                        }
+                    }
+                }
+                else {
+                    for 0..<grid_size.y do (y) {
+                        for 0..<grid_size.x do (x) {
+                            val := grid.get(x,y);
+                            if val == '#' {
+                                // We have a pound. Look at all the pounds after it to see if we have a square.
+                                for (x+1)..<grid_size.x do (x2) {
+                                    val2 := grid.get(x2,y);
+                                    if val2 == '#' {
+                                        // Now we have two pounds. Look for pounds at the lower value.
+                                        y2 := y + (x2 - x);
+                                        if y2 < grid_size.y {
+                                            val3 := grid.get(x,y2);
+                                            val4 := grid.get(x2,y2);
+                                            if val3 == '#' && val4 == '#' {
+                                                if m_verbose {
+                                                    std::cerr << "Found a square at ((x)$,(y)$)->((x2)$,(y2)$)" << std::endl;
+                                                }
+                                                total += 1;
                                             }
-                                            total += 1;
                                         }
                                     }
                                 }
