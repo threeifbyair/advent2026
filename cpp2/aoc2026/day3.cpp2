@@ -25,7 +25,7 @@ Advent2026: namespace = {
                     // Despite having just built a grid, we're actually
                     // going to deconstruct it!
                     tree_vec : std::vector<Grid::Coord> = ();
-                    tree_set : std::set<Grid::Coord> = ();
+                    tree_set : std::unordered_set<Grid::Coord> = ();
                     for 0..<grid_size.y do (y) {
                         for 0..<grid_size.x do (x) {
                             val := grid.get(x,y);
