@@ -1,7 +1,7 @@
 export module Grid;
 
 Grid: namespace = {
-    export Coord: @struct @hashable type = {
+    export Coord: @struct @hashable @weakly_ordered type = {
         public x: i64 = 0;
         public y: i64 = 0;
     }

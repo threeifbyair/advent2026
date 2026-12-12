@@ -1,0 +1,75 @@
+export module Advent2026.Day4;
+import AdventOfCode;
+
+Advent2026: namespace = {
+    Day4: namespace = {
+        export day : type = {
+            this: AdventOfCode::day;
+
+            operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+                AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+            }
+
+            run : (override inout this) -> std::expected<std::string, std::string> = {
+
+                total : i64 = 0;
+
+                lines : std::vector<std::string> = m_lines;
+                if m_part_two {
+                    lines = ("");
+                    for m_lines do (line) {
+                        stripped : std::string = "";
+                        for line do (c) {
+                            if !std::isspace(c) {
+                                stripped += c;
+                            }
+                        }
+                        if stripped.ssize() > 0 {
+                            lines[0] += stripped;
+                        }
+                    }
+                }
+
+                for lines do (line) {
+                    parabola : std::vector<char> = ();
+                    for line do (c) {
+                        if !std::isspace(c) {
+                            parabola.push_back(c);
+                        }
+                    }
+                    _ = line;
+                    if parabola.size() == 0 {
+                        continue;
+                    }
+                    // Now let's look at how repeatable the parabola is.
+                    final_repeat_count : size_t = parabola.size();
+                    for 1..<parabola.size() do (repeat_count) {
+                        repeat_set : std::vector<std::unordered_set<char>> = ();
+                        for 0..<repeat_count do (_) {
+                            repeat_set.push_back(std::unordered_set<char>());
+                        }
+                        contradiction : bool = false;
+                        for 0..<parabola.size() do (i) {
+                            if parabola[i] != '?' {
+                                _ = repeat_set[i % repeat_count].insert(parabola[i]);
+                            }
+                            if repeat_set[i % repeat_count].ssize() > 1 {
+                                contradiction = true;
+                                break;
+                            }
+                        }
+                        if !contradiction {
+                            final_repeat_count = repeat_count;
+                            break;
+                        }
+                    }
+                    if m_verbose {
+                        std::cerr << "Parabola: (parabola)$, repeat count: (final_repeat_count)$" << std::endl;
+                    }
+                    total += final_repeat_count as i64;
+                }
+                return std::expected<std::string, std::string>("Total: (total)$");
+            }
+        }
+    }
+}
