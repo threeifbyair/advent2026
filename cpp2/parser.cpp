@@ -9,8 +9,10 @@ namespace boost::parser {
     export using boost::parser::double_;
     export using boost::parser::float_;
     export using boost::parser::ulong_;
+    export using boost::parser::ulong_long;
     export using boost::parser::ws;
     export using boost::parser::lit;
+    export using boost::parser::operator>>;
     export using boost::parser::string;
     export using boost::parser::tuple;
     export using boost::parser::upper;

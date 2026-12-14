@@ -1,0 +1,199 @@
+export module Advent2026.Day5;
+import AdventOfCode;
+import parser;
+
+bp: namespace == boost::parser;
+
+
+Advent2026: namespace = {
+Day5: namespace = {
+
+    ButtonVariant: type == std::variant<bp::tuple<u64, u64>, bp::tuple<char, u64>, std::string, u64>;
+
+    ButtonEnum: @enum type = {
+        Number;
+        Multiply;
+        Divide;
+        Replace;
+        Octal;
+        Backspace;
+    }
+
+    Button: @struct type = {
+        public variant: ButtonVariant;
+        public button_type: ButtonEnum;
+
+        octalize: (this, input: u64) -> u64 = {
+            this_input := input;
+            octal: u64 = 0;
+            multiplier: u64 = 1;
+            while this_input > 0ULL {
+                octal += (this_input % 8ULL) * multiplier;
+                multiplier *= 10ULL;
+                this_input /= 8ULL;
+            }
+            if octal >= 10000ULL {
+                return input;
+            }
+            return octal;
+        }
+
+        multiply: (this, input: u64, multiplicand: u64) -> u64 = {
+            result := input * multiplicand;
+            if result >= 10000ULL {
+                return input;
+            }
+            return result;
+        }
+
+        replace: (this, copy input: u64, replacement: bp::tuple<u64, u64>) -> u64 = {
+            result: u64 = 0;
+            multiplier: u64 = 1;
+            if input == 0ULL && std::get<0>(replacement) == 0 {
+                return std::get<1>(replacement);
+            }
+            while input > 0ULL {
+                digit: u64 = input % 10ULL;
+                if digit == std::get<0>(replacement) {
+                    digit = std::get<1>(replacement);
+                }
+                result += digit * multiplier;
+                input /= 10ULL;
+                multiplier *= 10ULL;
+            }
+            return result;
+        }
+
+        number: (this, input: u64, digit: u64) -> u64 = {
+            if input >= 1000ULL {
+                return input;
+            }
+            return input * 10 + digit;
+        }
+
+        action: (this, input: u64) -> u64 = {
+            return inspect this.button_type -> u64 {
+                is (ButtonEnum::Backspace) = input / 10ULL;
+                is (ButtonEnum::Octal) = octalize(input);
+                is (ButtonEnum::Multiply) = multiply(input, std::get<1>(std::get<bp::tuple<char,u64>>(this.variant)));
+                is (ButtonEnum::Divide) = input / std::get<1>(std::get<bp::tuple<char,u64>>(this.variant));
+                is (ButtonEnum::Replace) = replace(input, std::get<0>(this.variant));
+                is (ButtonEnum::Number) = number(input, std::get<u64>(this.variant));
+                is _ = 0;
+            };
+        }
+    }
+
+    export day : type = {
+        this: AdventOfCode::day;
+
+        operator= : (out this,  lines, part_two, part_three, verbose, argint) = {
+            AdventOfCode::day = (lines, part_two, part_three, verbose, argint);
+        }
+
+        recurse: (inout numbers_seen: std::unordered_set<u64>,  buttons: std::vector<Button>, input: u64, verbose: bool) = {
+            for buttons do (button) {
+                next: u64 = button.action(input);
+                if !numbers_seen.contains(next) {
+                    if verbose {
+                        std::cerr << "Adding (next)$" << std::endl;
+                    }
+                    _ = numbers_seen.insert(next);
+                    recurse(numbers_seen, buttons, next, verbose);
+                }
+            }
+        }
+
+        run : (override inout this) -> std::expected<std::string, std::string> = {
+            
+            total : i64 = 0;
+
+            unit_p := (bp::ulong_long >> bp::lit("->") >> bp::ulong_long)
+                    | (bp::char_("/*") >> bp::ulong_long)
+                    | bp::string("bksp")
+                    | bp::string("oct")
+                    | bp::ulong_long;
+
+            units_p := ('[' >> unit_p >> ']').operator*();
+
+            parsed: std::optional<std::vector<ButtonVariant>>
+                = bp::parse(m_lines[0], units_p, bp::ws);
+            assert(parsed.has_value());
+
+            buttons: std::vector<Button> = ();
+            for parsed* do (variant) {
+                button_type: ButtonEnum = ButtonEnum::Number;
+                if std::holds_alternative<std::string>(variant) {
+                    if std::get<std::string>(variant) == "bksp" {
+                        button_type = ButtonEnum::Backspace;
+                    }
+                    else if std::get<std::string>(variant) == "oct" {
+                        button_type = ButtonEnum::Octal;
+                    }
+                }
+                else if std::holds_alternative<bp::tuple<u64, u64>>(variant) {
+                    button_type = ButtonEnum::Replace;
+                }
+                else if std::holds_alternative<bp::tuple<char, u64>>(variant) {
+                    op: char = std::get<0>(std::get<bp::tuple<char, u64>>(variant));
+                    if op == '*' {
+                        button_type = ButtonEnum::Multiply;
+                    }
+                    else if op == '/' {
+                        button_type = ButtonEnum::Divide;
+                    }
+                }
+                else if std::holds_alternative<u64>(variant) {
+                    button_type = ButtonEnum::Number;
+                }
+                button: Button = Button(variant, button_type);
+                buttons.push_back(button);
+            }
+
+            numbers_seen: std::unordered_set<u64> = (0);
+            if m_part_two {
+                recurse(numbers_seen, buttons, 0, m_verbose);
+            }
+            else {
+                for buttons do (first) {
+                    after_first: u64 = first.action(0);
+                    if m_verbose && !numbers_seen.contains(after_first) {
+                        std::cerr << "Adding (after_first)$" << std::endl;
+                    }
+                    _ = numbers_seen.insert(after_first);
+                    for buttons do (second) {
+                        after_second: u64 = second.action(after_first);
+                    if m_verbose && !numbers_seen.contains(after_second) {
+                        std::cerr << "Adding (after_second)$" << std::endl;
+                    }
+                        _ = numbers_seen.insert(after_second);
+                        for buttons do (third) {
+                            after_third: u64 = third.action(after_second);
+                            if m_verbose && !numbers_seen.contains(after_third) {
+                                std::cerr << "Adding (after_third)$" << std::endl;
+                            }
+                            _ = numbers_seen.insert(after_third);
+                        }
+                    }
+                }
+            }
+
+            for numbers_seen do (number) {
+                total += number;
+            }
+
+            if m_verbose {
+                num_vector := std::vector<u64>();
+                for numbers_seen do (num) {
+                    num_vector.push_back(num);
+                }
+                std::sort(num_vector.begin(), num_vector.end());
+                std::cerr << "Numbers in order: (num_vector)$" << std::endl;
+            }
+            _ = numbers_seen;
+
+            return std::expected<std::string, std::string>("(total)$");
+        }
+    }
+}
+}
